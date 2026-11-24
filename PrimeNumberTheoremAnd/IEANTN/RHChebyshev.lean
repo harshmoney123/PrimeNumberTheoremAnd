@@ -3,6 +3,7 @@ module
 public import Architect
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.NumberTheory.LSeries.WeakPNT
 public import Mathlib.Analysis.Asymptotics.Lemmas
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -421,21 +422,38 @@ lemma riemannZeta.zeroes_sum_Ico_eq {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
   ring
 
 @[blueprint
+  "rh-zeroes-sum-window-le-of-window-count"
+  (title := "Zeros with height in $[k,k+1)$ from a unit-window count")
+  (statement := /-- Suppose that $N(T+1)-N(T)\le A\log(T+2)$ for all $T\ge2$. Then for every
+  integer $k\ge2$ the number of zeros (with multiplicity) with $k\le\Im\rho<k+1$ is at most
+  $A\log(k+2)$. -/)
+  (proof := /-- Combine the window identity with the assumed bound at $T=k$. -/)
+  (uses := ["rh-zeroes-sum-window"])
+  (latexEnv := "lemma")]
+lemma riemannZeta.zeroes_sum_Ico_nat_le_of_window_count {A : ℝ}
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
+    {k : ℕ} (hk : 2 ≤ k) :
+    zeroes_sum (Set.univ : Set ℝ) (Set.Ico (k : ℝ) (k + 1)) (fun _ ↦ (1 : ℝ)) ≤
+      A * log (k + 2) := by
+  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
+  rw [zeroes_sum_Ico_eq (by linarith) (by linarith)]
+  exact hW k hk'
+
+@[blueprint
   "rh-zeroes-sum-window-le"
   (title := "Zeros with height in $[k,k+1)$ under an RvM estimate")
   (statement := /-- Under the hypotheses of the window-count lemma, for every integer $k\ge2$ the
   number of zeros (with multiplicity) with $k\le\Im\rho<k+1$ is at most
   $(1+2b_1+2b_2+2b_3/\log2)\log(k+2)$. -/)
-  (proof := /-- Combine the window identity with the bound on $N(k+1)-N(k)$. -/)
-  (uses := ["rh-zeroes-sum-window", "rh-window-count-of-rvm"])
+  (proof := /-- Apply the unit-window version with the bound on $N(k+1)-N(k)$. -/)
+  (uses := ["rh-zeroes-sum-window-le-of-window-count", "rh-window-count-of-rvm"])
   (latexEnv := "lemma")]
 lemma riemannZeta.zeroes_sum_Ico_nat_le {b₁ b₂ b₃ : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
     (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃) {k : ℕ} (hk : 2 ≤ k) :
     zeroes_sum (Set.univ : Set ℝ) (Set.Ico (k : ℝ) (k + 1)) (fun _ ↦ (1 : ℝ)) ≤
       (1 + 2 * b₁ + 2 * b₂ + 2 * b₃ / log 2) * log (k + 2) := by
-  have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-  rw [zeroes_sum_Ico_eq (by linarith) (by linarith)]
-  exact N_add_one_sub_N_le h1 h2 h3 hR hk'
+  exact zeroes_sum_Ico_nat_le_of_window_count
+    (fun T hT => N_add_one_sub_N_le h1 h2 h3 hR hT) hk
 
 @[blueprint
   "rh-weighted-sum-inv-heights-le"
@@ -503,29 +521,26 @@ lemma riemannZeta.zeroes_sum_eq_finset (I J : Set ℝ) (f : ℂ → ℝ)
     (fun x => f x * (order x : ℝ))).symm
 
 @[blueprint
-  "rh-zeroes-sum-inv-im-le"
-  (title := "$\\sum_\\rho 1/|\\Im\\rho|$ over zeros of height in $[2,n)$ from an RvM estimate")
-  (statement := /-- Under an estimate
-  $|N(T)-\frac{T}{2\pi}\log\frac{T}{2\pi e}-\frac78|\le b_1\log T+b_2\log\log T+b_3$ ($T\ge2$,
-  $b_i\ge0$), for every integer $n\ge2$ the sum over zeros $\rho$ (with multiplicity) with
-  $2\le\Im\rho<n$ satisfies
-  \[ \sum_\rho \frac1{|\Im\rho|} \le A\log(n+2)(1+\log n),\quad A=1+2b_1+2b_2+2b_3/\log2. \] -/)
+  "rh-zeroes-sum-inv-im-le-of-window-count"
+  (title := "$\\sum_\\rho 1/|\\Im\\rho|$ over zeros of height in $[2,n)$ from a unit-window count")
+  (statement := /-- Suppose that $A\ge0$ and $N(T+1)-N(T)\le A\log(T+2)$ for all $T\ge2$. Then for
+  every integer $n\ge2$ the sum over zeros $\rho$ (with multiplicity) with $2\le\Im\rho<n$
+  satisfies
+  \[ \sum_\rho \frac1{|\Im\rho|} \le A\log(n+2)(1+\log n). \] -/)
   (proof := /-- Apply the weighted unit-window lemma with weights the orders of the zeros; the
-  window count is the bound on $N(k+1)-N(k)$. -/)
-  (uses := ["rh-weighted-sum-inv-heights-le", "rh-zeroes-sum-window-le"])
+  window count is the assumed bound on $N(k+1)-N(k)$. -/)
+  (uses := ["rh-weighted-sum-inv-heights-le", "rh-zeroes-sum-window-le-of-window-count"])
   (latexEnv := "lemma")]
-lemma riemannZeta.zeroes_sum_inv_im_le {b₁ b₂ b₃ : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
-    (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃) {n : ℕ} (hn : 2 ≤ n) :
+lemma riemannZeta.zeroes_sum_inv_im_le_of_window_count {A : ℝ} (hA : 0 ≤ A)
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
+    {n : ℕ} (hn : 2 ≤ n) :
     zeroes_sum (Set.univ : Set ℝ) (Set.Ico (2 : ℝ) n) (fun ρ ↦ 1 / |ρ.im|) ≤
-      (1 + 2 * b₁ + 2 * b₂ + 2 * b₃ / log 2) * log (n + 2) * (1 + log n) := by
+      A * log (n + 2) * (1 + log n) := by
   classical
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hI : (zeroes_rect (Set.univ : Set ℝ) (Set.Ico (2 : ℝ) n)).Finite :=
     (Kadiri.zeroes_rect_univ_positive_height_finite n).subset fun z hz =>
       ⟨hz.1, ⟨by linarith [hz.2.1.1], hz.2.1.2⟩, hz.2.2⟩
-  set A := 1 + 2 * b₁ + 2 * b₂ + 2 * b₃ / log 2 with hAdef
-  have hlog2 : 0 < log 2 := Real.log_pos (by norm_num)
-  have hA : 0 ≤ A := by positivity
   rw [zeroes_sum_eq_finset _ _ _ hI]
   have hmain := sum_div_abs_le_of_weighted_window_count hI.toFinset (fun ρ : ℂ => ρ.im)
     (fun ρ => (order ρ : ℝ)) (T := n) (A := A) hA (by linarith)
@@ -545,10 +560,10 @@ lemma riemannZeta.zeroes_sum_inv_im_le {b₁ b₂ b₃ : ℝ} (h1 : 0 ≤ b₁) 
     (fun k => by
       by_cases hk : 2 ≤ k ∧ (k : ℝ) < n
       · have hk2 : (2 : ℝ) ≤ k := by exact_mod_cast hk.1
-        have hW : (zeroes_rect (Set.univ : Set ℝ) (Set.Ico (k : ℝ) (k + 1))).Finite :=
+        have hWk : (zeroes_rect (Set.univ : Set ℝ) (Set.Ico (k : ℝ) (k + 1))).Finite :=
           (Kadiri.zeroes_rect_univ_positive_height_finite (k + 1)).subset fun z hz =>
             ⟨hz.1, ⟨by linarith [hz.2.1.1], hz.2.1.2⟩, hz.2.2⟩
-        have hset : (hI.toFinset.filter fun ρ : ℂ => ⌊|ρ.im|⌋₊ = k) = hW.toFinset := by
+        have hset : (hI.toFinset.filter fun ρ : ℂ => ⌊|ρ.im|⌋₊ = k) = hWk.toFinset := by
           ext ρ
           simp only [Finset.mem_filter, Set.Finite.mem_toFinset, zeroes_rect, Set.mem_ofPred_eq,
             Set.mem_univ, true_and, Set.mem_Ico]
@@ -562,8 +577,8 @@ lemma riemannZeta.zeroes_sum_inv_im_le {b₁ b₂ b₃ : ℝ} (h1 : 0 ≤ b₁) 
             refine ⟨⟨⟨by linarith, by linarith⟩, hz⟩, ?_⟩
             rw [Nat.floor_eq_iff (abs_nonneg _), abs_of_pos (by linarith)]
             exact ⟨h0, h1⟩
-        rw [hset, ← zeroes_sum_one_eq_finset _ _ hW]
-        exact zeroes_sum_Ico_nat_le h1 h2 h3 hR hk.1
+        rw [hset, ← zeroes_sum_one_eq_finset _ _ hWk]
+        exact zeroes_sum_Ico_nat_le_of_window_count hW hk.1
       · have hempty : (hI.toFinset.filter fun ρ : ℂ => ⌊|ρ.im|⌋₊ = k) = ∅ := by
           rw [Finset.filter_eq_empty_iff]
           intro ρ hρ hf
@@ -582,6 +597,25 @@ lemma riemannZeta.zeroes_sum_inv_im_le {b₁ b₂ b₃ : ℝ} (h1 : 0 ≤ b₁) 
   refine le_of_eq_of_le (Finset.sum_congr rfl fun ρ _ => ?_) hmain
   ring
 
+@[blueprint
+  "rh-zeroes-sum-inv-im-le"
+  (title := "$\\sum_\\rho 1/|\\Im\\rho|$ over zeros of height in $[2,n)$ from an RvM estimate")
+  (statement := /-- Under an estimate
+  $|N(T)-\frac{T}{2\pi}\log\frac{T}{2\pi e}-\frac78|\le b_1\log T+b_2\log\log T+b_3$ ($T\ge2$,
+  $b_i\ge0$), for every integer $n\ge2$ the sum over zeros $\rho$ (with multiplicity) with
+  $2\le\Im\rho<n$ satisfies
+  \[ \sum_\rho \frac1{|\Im\rho|} \le A\log(n+2)(1+\log n),\quad A=1+2b_1+2b_2+2b_3/\log2. \] -/)
+  (proof := /-- Apply the unit-window version; the window count is the bound on
+  $N(T+1)-N(T)$. -/)
+  (uses := ["rh-zeroes-sum-inv-im-le-of-window-count", "rh-window-count-of-rvm"])
+  (latexEnv := "lemma")]
+lemma riemannZeta.zeroes_sum_inv_im_le {b₁ b₂ b₃ : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
+    (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃) {n : ℕ} (hn : 2 ≤ n) :
+    zeroes_sum (Set.univ : Set ℝ) (Set.Ico (2 : ℝ) n) (fun ρ ↦ 1 / |ρ.im|) ≤
+      (1 + 2 * b₁ + 2 * b₂ + 2 * b₃ / log 2) * log (n + 2) * (1 + log n) := by
+  exact zeroes_sum_inv_im_le_of_window_count (by positivity)
+    (fun T hT => N_add_one_sub_N_le h1 h2 h3 hR hT) hn
+
 lemma riemannZeta.order_nonneg_of_pos_im {ρ : ℂ} (hz : riemannZeta ρ = 0) (him : 0 < ρ.im) :
     (0 : ℝ) ≤ order ρ := by
   have hmem : ρ ∈ riemannZeta.zeroes_rect (Set.univ : Set ℝ) (Set.Ioo 0 (ρ.im + 1)) :=
@@ -592,30 +626,26 @@ lemma riemannZeta.order_nonneg_of_pos_im {ρ : ℂ} (hz : riemannZeta ρ = 0) (h
   exact_mod_cast (by omega : (0 : ℤ) ≤ order ρ)
 
 @[blueprint
-  "rh-psi-von-koch-of-explicit-formula-zeroes-sum"
-  (title := "Von Koch from an explicit-formula bound and an RvM estimate")
-  (statement := /-- Assume RH and an estimate
-  $|N(T)-\frac{T}{2\pi}\log\frac{T}{2\pi e}-\frac78|\le b_1\log T+b_2\log\log T+b_3$ ($T\ge2$,
-  $b_i\ge0$). Suppose that for $x\ge16$ and $n=\lfloor\sqrt{x}\rfloor$,
+  "rh-psi-von-koch-of-explicit-formula-zeroes-sum-of-window-count"
+  (title := "Von Koch from an explicit-formula bound and a unit-window count")
+  (statement := /-- Assume RH, and suppose that $A\ge0$ and $N(T+1)-N(T)\le A\log(T+2)$ for all
+  $T\ge2$. Suppose that for $x\ge16$ and $n=\lfloor\sqrt{x}\rfloor$,
   \[ |\psi(x)-x| \le 2\sum_{2\le\Im\rho<n}\Bigl|\frac{x^\rho}{\rho}\Bigr| + C\sqrt{x}\log^2 x \]
   (sum over zeros with multiplicity; the factor $2$ accounts for the conjugate zeros, and the
   zeros of height $<2$ together with the truncation tail are absorbed in $C\sqrt{x}\log^2 x$).
   Then $\psi(x)=x+O(\sqrt{x}\log^2 x)$. The explicit-formula hypothesis is \emph{not} proved
-  here; the Riemann--von Mangoldt estimate is a hypothesis. -/)
+  here; the unit-window count is a hypothesis. -/)
   (proof := /-- Bound each term by $\sqrt{x}/\Im\rho$ and apply the sum estimate for $1/|\Im\rho|$. -/)
-  (uses := ["rh-norm-cpow-div-zero", "rh-zeroes-sum-inv-im-le"])
+  (uses := ["rh-norm-cpow-div-zero", "rh-zeroes-sum-inv-im-le-of-window-count"])
   (latexEnv := "theorem")]
-theorem psi_sub_self_isBigO_of_explicit_formula_zeroes_sum (RH : RiemannHypothesis)
-    {b₁ b₂ b₃ C : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
-    (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃)
+theorem psi_sub_self_isBigO_of_explicit_formula_zeroes_sum_of_window_count
+    (RH : RiemannHypothesis) {A C : ℝ} (hA : 0 ≤ A)
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
     (hexp : ∀ x : ℝ, 16 ≤ x →
       |ψ x - x| ≤ 2 * riemannZeta.zeroes_sum (Set.univ : Set ℝ) (Set.Ico (2 : ℝ) ⌊√x⌋₊)
         (fun ρ ↦ ‖(x : ℂ) ^ ρ / ρ‖) + C * (√x * (log x) ^ 2)) :
     (fun x : ℝ ↦ ψ x - x) =O[atTop] fun x : ℝ ↦ √x * (log x) ^ 2 := by
   classical
-  set A := 1 + 2 * b₁ + 2 * b₂ + 2 * b₃ / log 2 with hAdef
-  have hlog2 : 0 < log 2 := Real.log_pos (by norm_num)
-  have hA : 0 ≤ A := by positivity
   refine IsBigO.of_bound (2 * A + C) ?_
   filter_upwards [eventually_ge_atTop (16 : ℝ)] with x hx
   have hx0 : 0 < x := by linarith
@@ -654,7 +684,7 @@ theorem psi_sub_self_isBigO_of_explicit_formula_zeroes_sum (RH : RiemannHypothes
     calc ‖(x : ℂ) ^ ρ / ρ‖ * (riemannZeta.order ρ : ℝ)
         ≤ √x / |ρ.im| * (riemannZeta.order ρ : ℝ) := mul_le_mul_of_nonneg_right hb hord
       _ = √x * (1 / |ρ.im| * (riemannZeta.order ρ : ℝ)) := by ring
-  have hmain := riemannZeta.zeroes_sum_inv_im_le h1 h2 h3 hR hn2
+  have hmain := riemannZeta.zeroes_sum_inv_im_le_of_window_count hA hW hn2
   -- arithmetic: log(n+2)(1+log n) ≤ log^2 x
   have hlogx2 : 2 ≤ log x := by
     have h16 : log 16 ≤ log x := Real.log_le_log (by norm_num) hx
@@ -697,6 +727,32 @@ theorem psi_sub_self_isBigO_of_explicit_formula_zeroes_sum (RH : RiemannHypothes
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hpos]
   have := hexp x hx
   nlinarith
+
+@[blueprint
+  "rh-psi-von-koch-of-explicit-formula-zeroes-sum"
+  (title := "Von Koch from an explicit-formula bound and an RvM estimate")
+  (statement := /-- Assume RH and an estimate
+  $|N(T)-\frac{T}{2\pi}\log\frac{T}{2\pi e}-\frac78|\le b_1\log T+b_2\log\log T+b_3$ ($T\ge2$,
+  $b_i\ge0$). Suppose that for $x\ge16$ and $n=\lfloor\sqrt{x}\rfloor$,
+  \[ |\psi(x)-x| \le 2\sum_{2\le\Im\rho<n}\Bigl|\frac{x^\rho}{\rho}\Bigr| + C\sqrt{x}\log^2 x \]
+  (sum over zeros with multiplicity; the factor $2$ accounts for the conjugate zeros, and the
+  zeros of height $<2$ together with the truncation tail are absorbed in $C\sqrt{x}\log^2 x$).
+  Then $\psi(x)=x+O(\sqrt{x}\log^2 x)$. The explicit-formula hypothesis is \emph{not} proved
+  here; the Riemann--von Mangoldt estimate is a hypothesis. -/)
+  (proof := /-- Apply the unit-window version; the window count is the bound on
+  $N(T+1)-N(T)$. -/)
+  (uses := ["rh-psi-von-koch-of-explicit-formula-zeroes-sum-of-window-count",
+    "rh-window-count-of-rvm"])
+  (latexEnv := "theorem")]
+theorem psi_sub_self_isBigO_of_explicit_formula_zeroes_sum (RH : RiemannHypothesis)
+    {b₁ b₂ b₃ C : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
+    (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃)
+    (hexp : ∀ x : ℝ, 16 ≤ x →
+      |ψ x - x| ≤ 2 * riemannZeta.zeroes_sum (Set.univ : Set ℝ) (Set.Ico (2 : ℝ) ⌊√x⌋₊)
+        (fun ρ ↦ ‖(x : ℂ) ^ ρ / ρ‖) + C * (√x * (log x) ^ 2)) :
+    (fun x : ℝ ↦ ψ x - x) =O[atTop] fun x : ℝ ↦ √x * (log x) ^ 2 := by
+  exact psi_sub_self_isBigO_of_explicit_formula_zeroes_sum_of_window_count RH (by positivity)
+    (fun T hT => riemannZeta.N_add_one_sub_N_le h1 h2 h3 hR hT) hexp
 
 /-- The zeros with positive height in `[2, n)` form a finite set. -/
 lemma riemannZeta.zeroes_rect_Ico_two_finite (n : ℝ) :
@@ -799,28 +855,29 @@ lemma riemannZeta.zeroes_sum_abs_eq_two_mul (n : ℝ) (f : ℂ → ℝ)
   ring
 
 @[blueprint
-  "rh-psi-von-koch-of-symmetric-explicit-formula"
-  (title := "Von Koch from a symmetric explicit-formula bound and an RvM estimate")
-  (statement := /-- Assume RH and an estimate
-  $|N(T)-\frac{T}{2\pi}\log\frac{T}{2\pi e}-\frac78|\le b_1\log T+b_2\log\log T+b_3$
-  ($T\ge2$, $b_i\ge0$). Suppose that for $x\ge16$ and $n=\lfloor\sqrt{x}\rfloor$,
+  "rh-psi-von-koch-of-symmetric-explicit-formula-of-window-count"
+  (title := "Von Koch from a symmetric explicit-formula bound and a unit-window count")
+  (statement := /-- Assume RH, and suppose that $A\ge0$ and $N(T+1)-N(T)\le A\log(T+2)$ for all
+  $T\ge2$. Suppose that for $x\ge16$ and $n=\lfloor\sqrt{x}\rfloor$,
   \[ |\psi(x)-x| \le \sum_{2\le|\Im\rho|<n}\Bigl|\frac{x^\rho}{\rho}\Bigr|
      + C\sqrt{x}\log^2 x \]
   (sum over all zeros of both signs of height, with multiplicity). Then
   $\psi(x)=x+O(\sqrt{x}\log^2 x)$. The explicit-formula hypothesis is \emph{not} proved here. -/)
   (proof := /-- The terms for $\rho$ and $\bar\rho$ have equal norm, so the symmetric sum is twice
   the sum over positive heights; apply the one-sided result. -/)
-  (uses := ["rh-psi-von-koch-of-explicit-formula-zeroes-sum", "rh-zeroes-sum-abs-eq-two-mul"])
+  (uses := ["rh-psi-von-koch-of-explicit-formula-zeroes-sum-of-window-count",
+    "rh-zeroes-sum-abs-eq-two-mul"])
   (latexEnv := "theorem")]
-theorem psi_sub_self_isBigO_of_symmetric_explicit_formula (RH : RiemannHypothesis)
-    {b₁ b₂ b₃ C : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
-    (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃)
+theorem psi_sub_self_isBigO_of_symmetric_explicit_formula_of_window_count
+    (RH : RiemannHypothesis) {A C : ℝ} (hA : 0 ≤ A)
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
     (hexp : ∀ x : ℝ, 16 ≤ x →
       |ψ x - x| ≤ riemannZeta.zeroes_sum (Set.univ : Set ℝ)
         {t : ℝ | 2 ≤ |t| ∧ |t| < (⌊√x⌋₊ : ℝ)} (fun ρ ↦ ‖(x : ℂ) ^ ρ / ρ‖) +
         C * (√x * (log x) ^ 2)) :
     (fun x : ℝ ↦ ψ x - x) =O[atTop] fun x : ℝ ↦ √x * (log x) ^ 2 := by
-  refine psi_sub_self_isBigO_of_explicit_formula_zeroes_sum RH h1 h2 h3 hR (C := C) fun x hx => ?_
+  refine psi_sub_self_isBigO_of_explicit_formula_zeroes_sum_of_window_count RH hA hW (C := C)
+    fun x hx => ?_
   have hx0 : 0 < x := by linarith
   have hsym := riemannZeta.zeroes_sum_abs_eq_two_mul (⌊√x⌋₊ : ℝ)
     (fun ρ ↦ ‖(x : ℂ) ^ ρ / ρ‖) fun ρ => by
@@ -832,6 +889,32 @@ theorem psi_sub_self_isBigO_of_symmetric_explicit_formula (RH : RiemannHypothesi
   have := hexp x hx
   rw [hsym] at this
   exact this
+
+@[blueprint
+  "rh-psi-von-koch-of-symmetric-explicit-formula"
+  (title := "Von Koch from a symmetric explicit-formula bound and an RvM estimate")
+  (statement := /-- Assume RH and an estimate
+  $|N(T)-\frac{T}{2\pi}\log\frac{T}{2\pi e}-\frac78|\le b_1\log T+b_2\log\log T+b_3$
+  ($T\ge2$, $b_i\ge0$). Suppose that for $x\ge16$ and $n=\lfloor\sqrt{x}\rfloor$,
+  \[ |\psi(x)-x| \le \sum_{2\le|\Im\rho|<n}\Bigl|\frac{x^\rho}{\rho}\Bigr|
+     + C\sqrt{x}\log^2 x \]
+  (sum over all zeros of both signs of height, with multiplicity). Then
+  $\psi(x)=x+O(\sqrt{x}\log^2 x)$. The explicit-formula hypothesis is \emph{not} proved here. -/)
+  (proof := /-- Apply the unit-window version; the window count is the bound on
+  $N(T+1)-N(T)$. -/)
+  (uses := ["rh-psi-von-koch-of-symmetric-explicit-formula-of-window-count",
+    "rh-window-count-of-rvm"])
+  (latexEnv := "theorem")]
+theorem psi_sub_self_isBigO_of_symmetric_explicit_formula (RH : RiemannHypothesis)
+    {b₁ b₂ b₃ C : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂) (h3 : 0 ≤ b₃)
+    (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃)
+    (hexp : ∀ x : ℝ, 16 ≤ x →
+      |ψ x - x| ≤ riemannZeta.zeroes_sum (Set.univ : Set ℝ)
+        {t : ℝ | 2 ≤ |t| ∧ |t| < (⌊√x⌋₊ : ℝ)} (fun ρ ↦ ‖(x : ℂ) ^ ρ / ρ‖) +
+        C * (√x * (log x) ^ 2)) :
+    (fun x : ℝ ↦ ψ x - x) =O[atTop] fun x : ℝ ↦ √x * (log x) ^ 2 := by
+  exact psi_sub_self_isBigO_of_symmetric_explicit_formula_of_window_count RH (by positivity)
+    (fun T hT => riemannZeta.N_add_one_sub_N_le h1 h2 h3 hR hT) hexp
 
 @[blueprint
   "rh-psi-explicit-formula-bound"
@@ -850,25 +933,59 @@ def PsiSymmetricExplicitFormulaBound (C : ℝ) : Prop :=
       C * (√x * (log x) ^ 2)
 
 @[blueprint
+  "rh-psi-von-koch-of-explicit-formula-bound-of-window-count"
+  (title := "Von Koch's bound from the explicit-formula bound and a unit-window count")
+  (statement := /-- If the bounded explicit formula holds for some $C$, and
+  $N(T+1)-N(T)\le A\log(T+2)$ for all $T\ge2$ with some $A\ge0$, then von Koch's bound
+  $\psi(x)=x+O(\sqrt{x}\log^2x)$ holds under RH. -/)
+  (proof := /-- Apply the symmetric explicit-formula theorem, in its unit-window form. -/)
+  (uses := ["rh-psi-von-koch-of-symmetric-explicit-formula-of-window-count",
+    "rh-psi-explicit-formula-bound", "rh-psi-von-koch-bound"])
+  (latexEnv := "theorem")]
+theorem RHPsiVonKochBound_of_explicit_formula_of_window_count {A C : ℝ} (hA : 0 ≤ A)
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
+    (hE : PsiSymmetricExplicitFormulaBound C) : RHPsiVonKochBound :=
+  fun RH => psi_sub_self_isBigO_of_symmetric_explicit_formula_of_window_count RH hA hW hE
+
+@[blueprint
   "rh-psi-von-koch-of-explicit-formula"
   (title := "Von Koch's bound from the explicit-formula bound and an RvM estimate")
   (statement := /-- If the bounded explicit formula holds for some $C$ and the
   Riemann--von Mangoldt estimate holds with some $b_1,b_2,b_3\ge0$, then von Koch's bound
   $\psi(x)=x+O(\sqrt{x}\log^2x)$ holds under RH. -/)
-  (proof := /-- Apply the symmetric explicit-formula theorem. -/)
-  (uses := ["rh-psi-von-koch-of-symmetric-explicit-formula", "rh-psi-explicit-formula-bound",
-    "rh-psi-von-koch-bound"])
+  (proof := /-- Apply the unit-window version; the window count is the bound on
+  $N(T+1)-N(T)$. -/)
+  (uses := ["rh-psi-von-koch-of-explicit-formula-bound-of-window-count",
+    "rh-window-count-of-rvm", "rh-psi-explicit-formula-bound", "rh-psi-von-koch-bound"])
   (latexEnv := "theorem")]
 theorem RHPsiVonKochBound_of_explicit_formula {b₁ b₂ b₃ C : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂)
     (h3 : 0 ≤ b₃) (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃)
     (hE : PsiSymmetricExplicitFormulaBound C) : RHPsiVonKochBound :=
-  fun RH => psi_sub_self_isBigO_of_symmetric_explicit_formula RH h1 h2 h3 hR hE
+  RHPsiVonKochBound_of_explicit_formula_of_window_count (by positivity)
+    (fun T hT => riemannZeta.N_add_one_sub_N_le h1 h2 h3 hR hT) hE
+
+@[blueprint
+  "rh-theta-von-koch-of-explicit-formula-bound-of-window-count"
+  (title := "Von Koch's bound for $\\theta$ from the explicit-formula bound and a unit-window count")
+  (statement := /-- If the bounded explicit formula holds for some $C$, and
+  $N(T+1)-N(T)\le A\log(T+2)$ for all $T\ge2$ with some $A\ge0$, then
+  $\theta(x)=x+O(\sqrt{x}\log^2x)$ holds under RH. -/)
+  (proof := /-- Von Koch's bound for $\psi$ follows from the two hypotheses; pass from $\psi$ to
+  $\theta$. -/)
+  (uses := ["rh-psi-von-koch-of-explicit-formula-bound-of-window-count",
+    "rh-theta-von-koch-of-psi", "rh-psi-explicit-formula-bound", "rh-theta-von-koch-bound"])
+  (latexEnv := "theorem")]
+theorem RHThetaVonKochBound_of_explicit_formula_of_window_count {A C : ℝ} (hA : 0 ≤ A)
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
+    (hE : PsiSymmetricExplicitFormulaBound C) : RHThetaVonKochBound :=
+  RHThetaVonKochBound_of_psi (RHPsiVonKochBound_of_explicit_formula_of_window_count hA hW hE)
 
 /-- Theta version of `RHPsiVonKochBound_of_explicit_formula`. -/
 theorem RHThetaVonKochBound_of_explicit_formula {b₁ b₂ b₃ C : ℝ} (h1 : 0 ≤ b₁) (h2 : 0 ≤ b₂)
     (h3 : 0 ≤ b₃) (hR : riemannZeta.Riemann_vonMangoldt_bound b₁ b₂ b₃)
     (hE : PsiSymmetricExplicitFormulaBound C) : RHThetaVonKochBound :=
-  RHThetaVonKochBound_of_psi (RHPsiVonKochBound_of_explicit_formula h1 h2 h3 hR hE)
+  RHThetaVonKochBound_of_explicit_formula_of_window_count (by positivity)
+    (fun T hT => riemannZeta.N_add_one_sub_N_le h1 h2 h3 hR hT) hE
 
 @[blueprint
   "rh-theta-explicit-of-schoenfeld-psi"
@@ -1020,29 +1137,6 @@ theorem RHPsiSchoenfeldBound.theta_lt_sqrt_log_sq (h : RHPsiSchoenfeldBound)
       = √y * ((log y) ^ 2 / (4 * π) + 2 * log y) := by ring
     _ ≤ √y * (log y) ^ 2 := mul_le_mul_of_nonneg_left key hs
 
-/-- If $\theta(x)<\theta(y)$ then some prime lies in $(x,y]$. -/
-lemma Chebyshev.exists_prime_of_theta_lt {x y : ℝ} (h : θ x < θ y) :
-    ∃ p : ℕ, p.Prime ∧ x < p ∧ (p : ℝ) ≤ y := by
-  by_contra hne
-  push_neg at hne
-  have hxy : x ≤ y := by
-    by_contra hlt
-    push_neg at hlt
-    exact absurd (Chebyshev.theta_mono hlt.le) (not_le.mpr h)
-  have heq : θ y = θ x := by
-    unfold Chebyshev.theta
-    congr 1
-    ext p
-    simp only [Finset.mem_filter, Finset.mem_Ioc]
-    constructor
-    · rintro ⟨⟨hp0, hpy⟩, hpp⟩
-      have hpy' : (p : ℝ) ≤ y := (Nat.le_floor_iff' hp0.ne').mp hpy
-      have : (p : ℝ) ≤ x := not_lt.mp fun hx => absurd hpy' (not_le.mpr (hne p hpp hx))
-      exact ⟨⟨hp0, Nat.le_floor this⟩, hpp⟩
-    · rintro ⟨⟨hp0, hpx⟩, hpp⟩
-      exact ⟨⟨hp0, hpx.trans (Nat.floor_le_floor hxy)⟩, hpp⟩
-  linarith
-
 @[blueprint
   "rh-prime-in-sqrt-log-sq-interval"
   (title := "A prime in $(y-\\sqrt{y}\\log^2y,\\,y]$ under Schoenfeld's bound")
@@ -1193,6 +1287,25 @@ theorem RHPsiVonKochBound.exists_prime_lt_gap (h : RHPsiVonKochBound) (RH : Riem
           mul_le_mul_of_nonneg_right (le_max_left _ _) hs0
       _ ≤ _ := mul_le_mul_of_nonneg_left hs (le_max_right _ _)
   linarith
+
+@[blueprint
+  "rh-prime-gap-of-explicit-formula-of-window-count"
+  (title := "Prime gaps from the explicit-formula bound and a unit-window count, under RH")
+  (statement := /-- Assume the bounded explicit formula for $\psi$ holds for some $C$, and that
+  $N(T+1)-N(T)\le A\log(T+2)$ for all $T\ge2$ with some $A\ge0$. Then under RH there is
+  $K\ge0$ such that for every sufficiently large prime $q$ there is a prime $p<q$ with
+  $q-p<K\sqrt{q}\log^2q+1$. -/)
+  (proof := /-- Von Koch's bound follows from the two hypotheses; apply the prime-gap
+  consequence of von Koch's bound. -/)
+  (uses := ["rh-psi-von-koch-of-explicit-formula-bound-of-window-count",
+    "rh-prime-gap-below-of-von-koch"])
+  (latexEnv := "theorem")]
+theorem RH_prime_gap_of_explicit_formula_of_window_count {A C : ℝ} (hA : 0 ≤ A)
+    (hW : ∀ T : ℝ, 2 ≤ T → riemannZeta.N (T + 1) - riemannZeta.N T ≤ A * log (T + 2))
+    (hE : PsiSymmetricExplicitFormulaBound C) (RH : RiemannHypothesis) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ q : ℕ in atTop, q.Prime →
+      ∃ p : ℕ, p.Prime ∧ p < q ∧ (q : ℝ) - p < K * (√q * (log q) ^ 2) + 1 :=
+  (RHPsiVonKochBound_of_explicit_formula_of_window_count hA hW hE).exists_prime_lt_gap RH
 
 @[blueprint
   "rh-prime-gap-of-explicit-formula"
