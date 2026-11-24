@@ -181,16 +181,15 @@ on the machine that did the port, outside version control.
 
 ## Relation to what PNT+ already has
 
-- **Who can use it.** `IEANTN/RHChebyshev.lean` derives von Koch's bound `ψ x - x = O(√x * (log x) ^ 2)` under the
+- **Who uses it.** `IEANTN/RHChebyshev.lean` derives von Koch's bound `ψ x - x = O(√x * (log x) ^ 2)` under the
   Riemann Hypothesis from a hypothesis `PsiSymmetricExplicitFormulaBound C`, a bounded form of the truncated explicit
-  formula for `ψ` that the file says is not proved in this project. `IEANTN/RHChebyshevUnconditional.lean` still
-  assumes it. The theorem here, for the trivial character modulo 1 with `u = x` and `T` about `√x`, is a statement
-  of that kind. The deduction has **not** been made. It needs at least: the passage from
-  `∑_{n ≤ x} Λ(n)` to `Chebyshev.psi`; the passage from sets of zeros with `analyticOrderNatAt` to
-  `riemannZeta.zeroes_sum`; and a treatment of the zeros with `|Im ρ| < 2`, which the hypothesis leaves out of its
-  sum and the theorem here keeps (including the term `∑' m(ρ) / ‖ρ‖` over `|Im ρ| < 1`). Whether PNT+ has a
-  statement that zeta has no zeros of such small height was not checked beyond a search for lemma names, which
-  found none.
+  formula for `ψ` that was not proved in this project. On the branch `von-koch-unconditional`,
+  `IEANTN/RHVonKoch.lean` proves that hypothesis under the Riemann Hypothesis from the theorem here, taking the
+  trivial character modulo 1, `u = x` and `T = ⌊√x⌋₊`. It supplies the three passages needed: from
+  `∑_{n ≤ x} Λ(n)` to `Chebyshev.psi`; from sets of zeros with `analyticOrderNatAt` to `riemannZeta.zeroes_sum`; and
+  the zeros with `|Im ρ| < 2`, which the hypothesis leaves out of its sum and the theorem here keeps. The last
+  passage is where the Riemann Hypothesis is used: it makes each of those finitely many terms of size `√x`. The
+  result is von Koch's bound with the Riemann Hypothesis as its only hypothesis (`rhPsiVonKochBound`).
 - **Vocabulary.** PNT+ counts and sums zeros with `riemannZeta.zeroes_rect`, `riemannZeta.order` and
   `riemannZeta.zeroes_sum` (`IEANTN/ZetaDefinitions.lean`), and writes the Chebyshev function as `Chebyshev.psi`. The
   theorem here uses sets of zeros, `analyticOrderNatAt`, `finsum`, and a finite sum over `Finset.Icc 1 ⌊u⌋₊`.
@@ -218,9 +217,9 @@ on the machine that did the port, outside version control.
 
 ## Not yet done
 
-- The deduction of `PsiSymmetricExplicitFormulaBound` from this theorem, described above.
-- A statement of the zeta case in this project's vocabulary (`Chebyshev.psi`, `riemannZeta.zeroes_sum`), in the way
-  `ZeroWindow/ZetaCountingWindow.lean` does for the zero count.
+- The zeta case is stated with `Chebyshev.psi` in `IEANTN/RHVonKoch.lean` (`riemannZeta.truncated_explicit_formula`),
+  on the von Koch branch only. It is not yet available on the ports branch, and its zero sum is still a `finsum`
+  over a set, not `riemannZeta.zeroes_sum`.
 - The variant with `|Im ρ| ≤ T` (`ExplicitFormulaClosed`), listed under "Left out".
 
 Before this can be a pull request to PNT+ (`CONTRIBUTING.md`, `PULL_REQUEST_STYLE.md`):
