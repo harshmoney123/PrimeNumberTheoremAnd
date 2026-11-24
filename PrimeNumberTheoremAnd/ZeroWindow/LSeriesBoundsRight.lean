@@ -6,7 +6,18 @@ See `README.md` in this folder for the source, the changes made in porting, and 
 -/
 module
 
-public import Mathlib
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SumIntegralComparisons
+import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.NumberTheory.DirichletCharacter.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Defs
+import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 
 /-!
 # Bounds for L-series to the right of the line `Re s = 1`

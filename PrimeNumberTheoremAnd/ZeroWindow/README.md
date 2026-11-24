@@ -70,8 +70,11 @@ no copyright header yet: that line is for whoever submits it.
 No statement was changed. Every declaration in the archive files is present here with the same statement
 (44 declarations; the validation script compares them).
 
-1. `import Mathlib` plus archive-internal imports became this project's module header: `module`,
-   `public import …`, `@[expose] public section`.
+1. `import Mathlib` plus archive-internal imports became this project's module header: `module`, the specific
+   Mathlib modules each file needs (as reported by Lean's `#min_imports`, plus the modules that define the
+   namespaces the file opens), and `@[expose] public section`. No file imports all of Mathlib, to keep builds
+   light. The narrow imports are not there to dodge a name: no declaration in this folder has the name of a Mathlib
+   declaration, and the validation imports all of Mathlib next to these files to prove it.
 2. A provenance comment and a module description were added at the top of each file.
 3. `JensenDisc.lean`, proof of `main`: `logDeriv_mul` → `logDeriv_fun_mul` and `logDeriv_prod` →
    `logDeriv_fun_prod`. Mathlib now states the unsuffixed lemmas for a product of functions and the `_fun_` ones for
@@ -101,7 +104,7 @@ on the machine that did the port, outside version control.
 
 | Script | What it does |
 |---|---|
-| `zero_window_e2e.py` | No `sorry` or added axioms; every ported statement identical to the archive's; each of the nine files elaborates from source; the build succeeds with no warnings; only the three standard axioms are reached; an independent kernel checker accepts each file; the `riemannZeta.N` statement is restated word for word and must still hold |
+| `ports_e2e.py --group zero-window` | No `sorry` or added axioms; every ported statement identical to the archive's; each of the nine files elaborates from source; the build succeeds with no warnings; only the three standard axioms are reached; an independent kernel checker accepts each file; the `riemannZeta.N` statement is restated word for word and must still hold; all of Mathlib is imported next to the nine files, which fails if any name here is also a Mathlib name |
 | `archive_updates.py` | The update checks above, against the live site and the mirror |
 | `zero_window_explore.py` | Counts real zeta zeros window by window, to look at what the statement says on data |
 
@@ -130,6 +133,5 @@ Before this can be a pull request to PNT+ (`CONTRIBUTING.md`, `PULL_REQUEST_STYL
 
 - raise it on the project's Zulip channel first: it is new files and well over a few hundred lines;
 - `@[blueprint]` entries on the main results, and `private` on helpers that are only scaffolding;
-- narrower imports than `public import Mathlib`;
 - descriptive declaration names in place of `GlobalTheory.ZetaWide.main` and the like;
 - a decision, with the maintainers, on the overlapping tools above.

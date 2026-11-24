@@ -6,9 +6,24 @@ See `README.md` in this folder for the source, the changes made in porting, and 
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import PrimeNumberTheoremAnd.ZeroWindow.LogDerivLFunctionStrip
 public import PrimeNumberTheoremAnd.ZeroWindow.ZetaDisc
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Data.FunLike.Fintype
+import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+import Mathlib.NumberTheory.ArithmeticFunction.Defs
+import Mathlib.NumberTheory.DirichletCharacter.Basic
+import Mathlib.NumberTheory.LSeries.Nonvanishing
+import Mathlib.Order.Filter.Basic
+import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Defs.Filter
+import Mathlib.Topology.Sheaves.Presheaf
 
 /-!
 # The number of zeros of an L-function in a window of height 2
