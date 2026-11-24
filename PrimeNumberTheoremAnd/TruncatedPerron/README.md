@@ -50,8 +50,11 @@ No statement was changed. Every declaration in the archive files is present here
 (29 declarations; the validation script compares them). Both files compiled on this project's Lean as copied; the
 changes below only clear warnings.
 
-1. `import Mathlib` plus the archive-internal import became this project's module header: `module`,
-   `public import …`, `@[expose] public section`.
+1. `import Mathlib` plus the archive-internal import became this project's module header: `module`, the specific
+   Mathlib modules each file needs (as reported by Lean's `#min_imports`, plus the modules that define the
+   namespaces the file opens), and `@[expose] public section`. No file imports all of Mathlib, to keep builds light.
+   No declaration here has the name of a Mathlib declaration; the validation imports all of Mathlib next to these
+   files to prove it.
 2. A provenance comment and a module description were added at the top of each file.
 3. `PerronPsi.lean`: deprecated names replaced in proofs: `if_pos` → `ite_eq_left` (5 places), `if_neg` →
    `ite_eq_right` (6), `if_true` → `ite_true` (1).
@@ -81,7 +84,7 @@ on the machine that did the port, outside version control.
 
 | Script | What it does |
 |---|---|
-| `ports_e2e.py --group perron` | No `sorry` or added axioms; every statement identical to the archive's; each file elaborates from source with no warnings; the build succeeds; only the three standard axioms are reached; an independent kernel checker accepts each file; the kernel bound is restated word for word and the formula is applied to the zeta function |
+| `ports_e2e.py --group perron` | No `sorry` or added axioms; every statement identical to the archive's; each file elaborates from source with no warnings; the build succeeds; only the three standard axioms are reached; an independent kernel checker accepts each file; the kernel bound is restated word for word and the formula is applied to the zeta function; all of Mathlib is imported next to the two files, which fails if any name here is also a Mathlib name |
 | `archive_updates.py` | The update checks above, against the live site and the mirror |
 
 ## Relation to what PNT+ already has
@@ -102,5 +105,4 @@ Before this can be a pull request to PNT+ (`CONTRIBUTING.md`, `PULL_REQUEST_STYL
 
 - raise it on the project's Zulip channel first: it is new files and about a thousand lines;
 - `@[blueprint]` entries on the two main results, and `private` on helpers that are only scaffolding;
-- narrower imports than `public import Mathlib`;
 - a decision, with the maintainers, on the overlapping tools above.

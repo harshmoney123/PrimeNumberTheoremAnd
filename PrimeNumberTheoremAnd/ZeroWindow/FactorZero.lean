@@ -6,7 +6,15 @@ See `README.md` in this folder for the source, the changes made in porting, and 
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.Analytic.Order
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Order.Filter.Basic
+import Mathlib.Topology.Defs.Filter
 
 /-!
 # Dividing a zero out of an analytic function

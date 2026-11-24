@@ -6,8 +6,26 @@ See `README.md` in this folder for the source, the changes made in porting, and 
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
 public import PrimeNumberTheoremAnd.TruncatedPerron.PerronKernel
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+import Mathlib.NumberTheory.ArithmeticFunction.Defs
+import Mathlib.NumberTheory.DirichletCharacter.Basic
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.RingTheory.PiTensorProduct
+import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Sheaves.Presheaf
+import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
 # The truncated Perron formula for prime-counting sums twisted by a Dirichlet character

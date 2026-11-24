@@ -6,7 +6,21 @@ See `README.md` in this folder for the source, the changes made in porting, and 
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Sheaves.Presheaf
+import Std.Tactic.BVDecide.Normalize.Prop
+import Mathlib.NumberTheory.DirichletCharacter.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Defs
+import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 
 /-!
 # Polynomial growth of Dirichlet L-functions to the left of the critical strip

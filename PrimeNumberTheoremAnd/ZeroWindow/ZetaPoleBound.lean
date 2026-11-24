@@ -6,7 +6,23 @@ See `README.md` in this folder for the source, the changes made in porting, and 
 -/
 module
 
-public import Mathlib
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.PSeriesComplex
+import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Monotonicity.Lemmas
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Sheaves.Presheaf
+import Mathlib.NumberTheory.DirichletCharacter.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Defs
+import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+import Mathlib.Order.Filter.Basic
+import Mathlib.Topology.Defs.Filter
 
 /-!
 # Polynomial growth of `(s - 1) ζ(s)`
