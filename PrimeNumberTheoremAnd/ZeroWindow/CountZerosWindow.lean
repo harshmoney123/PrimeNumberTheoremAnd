@@ -1,9 +1,3 @@
-/-
-Ported from the Lean 4 proof of the Riemann Hypothesis released by Levent Alpöge on 2026-11-20
-(https://alpo.ge), file `lean/src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/FinsumMemLeOfSubset.lean`.
-The mathematics and the proofs are Levent Alpöge's. The release carries no licence statement.
-See `README.md` in this folder for the source, the changes made in porting, and how to check for updates.
--/
 module
 
 public import Mathlib.Analysis.Analytic.Order

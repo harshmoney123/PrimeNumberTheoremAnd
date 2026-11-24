@@ -31,8 +31,8 @@ and the proofs are his.
 | Archive toolchain | Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474` |
 | Ported to | Lean 4.36.0, Mathlib v4.36.0 (this project), on 2026-11-24 |
 
-**Attribution.** Each file opens with a comment naming its author and the archive file it came from, in place of
-this project's usual copyright header. The release itself carries no licence statement.
+**This file is the source record.** The Lean files in this folder carry no source note of their own; where each
+one came from is recorded here and only here. The release itself carries no licence statement.
 
 ### File by file
 
@@ -55,7 +55,7 @@ changes below only clear warnings.
    namespaces the file opens), and `@[expose] public section`. No file imports all of Mathlib, to keep builds light.
    No declaration here has the name of a Mathlib declaration; the validation imports all of Mathlib next to these
    files to prove it.
-2. A provenance comment and a module description were added at the top of each file.
+2. A module description was added at the top of each file.
 3. `PerronPsi.lean`: deprecated names replaced in proofs: `if_pos` → `ite_eq_left` (5 places), `if_neg` →
    `ite_eq_right` (6), `if_true` → `ite_true` (1).
 4. `PerronPsi.lean`, proof of `truncated_perron_psi`: one `show` that restates the goal in a different form became

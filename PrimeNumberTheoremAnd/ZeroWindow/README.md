@@ -32,8 +32,8 @@ mathematics and the proofs are his.
 | Archive toolchain | Lean 4.33.1, Mathlib `0df444a360eaa60ab8c11dca51a86af692955474` |
 | Ported to | Lean 4.36.0, Mathlib v4.36.0 (this project), on 2026-11-24 |
 
-**Attribution.** Each ported file opens with a comment naming its author and the archive file it came from, in
-place of this project's usual copyright header. The release itself carries no licence statement.
+**This file is the source record.** The Lean files in this folder carry no source note of their own; where each
+one came from is recorded here and only here. The release itself carries no licence statement.
 
 ### File by file
 
@@ -61,9 +61,8 @@ except that `ZetaPoleBound` and `ZetaDisc` form a second branch that joins at `C
 | `ZetaCountingWindow.lean` | `riemannZeta.count_zeros_window` (the zeta case of the ported theorem), `riemannZeta.order_eq_analyticOrderNatAt` (this project's `riemannZeta.order` is the analytic order of vanishing away from the pole), and `riemannZeta.N_add_one_sub_N_le_log` | 131 |
 
 It imports `IEANTN/KadiriZeroCounting.lean` and reuses its finiteness and critical-strip lemmas
-(`Kadiri.zeroes_rect_univ_positive_height_finite`, `Kadiri.positiveHeightZero_re_mem_Ioo`,
-`Kadiri.positiveHeightZero_ne_one`). It has no provenance header because none of it comes from the archive, and
-no copyright header yet: that line is for whoever submits it.
+(`Kadiri.zeroes_rect_univ_positive_height_finite`, `Kadiri.positiveHeightZero_ne_one`,
+`Kadiri.positiveHeightZero_re_mem_Ioo`). None of it comes from the archive.
 
 ### What was changed in porting
 
@@ -75,7 +74,7 @@ No statement was changed. Every declaration in the archive files is present here
    namespaces the file opens), and `@[expose] public section`. No file imports all of Mathlib, to keep builds
    light. The narrow imports are not there to dodge a name: no declaration in this folder has the name of a Mathlib
    declaration, and the validation imports all of Mathlib next to these files to prove it.
-2. A provenance comment and a module description were added at the top of each file.
+2. A module description was added at the top of each file.
 3. `JensenDisc.lean`, proof of `main`: `logDeriv_mul` → `logDeriv_fun_mul` and `logDeriv_prod` →
    `logDeriv_fun_prod`. Mathlib now states the unsuffixed lemmas for a product of functions and the `_fun_` ones for
    `fun z => f z * g z`, which is the form the proof has.
