@@ -8,6 +8,7 @@ public import PrimeNumberTheoremAnd.Consequences
 public import PrimeNumberTheoremAnd.Defs
 public import PrimeNumberTheoremAnd.EulerMaclaurin
 public import PrimeNumberTheoremAnd.EulerMascheroniBounds
+public import PrimeNumberTheoremAnd.ExplicitFormula.TruncatedExplicitFormula
 public import PrimeNumberTheoremAnd.Fourier
 public import PrimeNumberTheoremAnd.GeneralMeromorphic
 public import PrimeNumberTheoremAnd.HadamardFactorization
@@ -99,6 +100,7 @@ public import PrimeNumberTheoremAnd.SmoothExistence
 public import PrimeNumberTheoremAnd.Sobolev
 public import PrimeNumberTheoremAnd.StrongPNT
 public import PrimeNumberTheoremAnd.Wiener
+public import PrimeNumberTheoremAnd.ZeroWindow.ZetaCountingWindow
 public import PrimeNumberTheoremAnd.ZetaBounds
 public import PrimeNumberTheoremAnd.ZetaConj
 
